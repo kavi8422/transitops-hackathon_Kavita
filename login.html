@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TransitOps - Login</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #121212;
+    color: #f1f1f1;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card {
+    background: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+  .logo { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .logo i { color: #a89bff; margin-right: 6px; }
+  .subtitle { color: #9a9a9a; font-size: 14px; margin-bottom: 28px; }
+  input {
+    width: 100%;
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    color: #f1f1f1;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+  input::placeholder { color: #7a7a7a; }
+  input:focus {
+    outline: none;
+    border-color: #7c6ff0;
+    box-shadow: 0 0 0 3px rgba(124,111,240,0.25);
+  }
+  .btn-login {
+    width: 100%;
+    background: #7c6ff0;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn-login:hover { background: #a89bff; color: #121212; }
+  .divider { color: #6a6a6a; font-size: 13px; margin: 18px 0; }
+  .toggle-link { color: #a89bff; font-size: 14px; cursor: pointer; text-decoration: underline; }
+  #msg { font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .error { color: #f87171; }
+  .success { color: #4ade80; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="logo"><i class="bi bi-truck"></i>TransitOps</div>
+  <div class="subtitle" id="form-title">Sign in to your account</div>
+
+  <div id="signup-fields" class="hidden">
+    <input id="name" placeholder="Full name">
+  </div>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+
+  <button class="btn-login" id="main-btn" onclick="login()">Sign in</button>
+
+  <div id="msg"></div>
+
+  <div class="divider">— or —</div>
+  <span class="toggle-link" id="toggle-link" onclick="toggleMode()">Don't have an account? Sign up</span>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:5000';
+let isSignup = false;
+
+function toggleMode() {
+  isSignup = !isSignup;
+  document.getElementById('signup-fields').classList.toggle('hidden', !isSignup);
+  document.getElementById('form-title').innerText = isSignup ? 'Create your account' : 'Sign in to your account';
+  document.getElementById('main-btn').innerText = isSignup ? 'Sign up' : 'Sign in';
+  document.getElementById('main-btn').onclick = isSignup ? signup : login;
+  document.getElementById('toggle-link').innerText = isSignup ? 'Already have an account? Sign in' : "Don't have an account? Sign up";
+  document.getElementById('msg').innerText = '';
+}
+
+async function login() {
+  const body = {
+    Email: document.getElementById('email').value,
+    Password: document.getElementById('password').value
+  };
+  const res = await fetch(`${API}/login`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  const msg = document.getElementById('msg');
+  if (res.ok) {
+    msg.innerHTML = `<span class="success">${data.message}</span>`;
+    localStorage.setItem('user', JSON.stringify(data));
+    setTimeout(() => window.location.href = 'index.html', 600);
+  } else {
+    msg.innerHTML = `<span class="error">${data.error}</span>`;
+  }
+}
+
+async function signup() {
+  const body = {
+    Name: document.getElementById('name').value,
+    Email: document.getElementById('email').value,
+    Password: document.getElementById('password').value
+  };
+  const res = await fetch(`${API}/signup`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  const msg = document.getElementById('msg');
+  if (res.ok) {
+    msg.innerHTML = `<span class="success">${data.message} — you can sign in now.</span>`;
+    toggleMode();
+  } else {
+    msg.innerHTML = `<span class="error">${data.error || 'Signup failed'}</span>`;
+  }
+}
+</script>
+</body>
+</html>

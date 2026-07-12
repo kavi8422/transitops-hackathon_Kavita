@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TransitOps</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0b1210; --card: #131c1a; --card2: #182420;
+    --accent: #10b981; --accent-light: #34d399;
+    --text: #f1f1f1; --muted: #7d8b87; --border: #223029;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 16px 24px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #0f1815, #131f1a);
+  }
+  .brand { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .brand i { color: var(--accent-light); font-size: 22px; }
+  .user-chip { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #06231a; font-size: 14px; flex-shrink: 0; }
+  .logout-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .logout-btn:hover { border-color: var(--accent); color: var(--accent-light); }
+
+  .hero { padding: 24px 24px 4px; }
+  .hero h1 { font-size: 22px; margin: 0 0 4px; }
+  .hero p { color: var(--muted); margin: 0; font-size: 14px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .stat { background: linear-gradient(145deg, var(--card), var(--card2)); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 14px; }
+  .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+  .stat-icon.i1 { background: rgba(16,185,129,0.15); color: var(--accent-light); }
+  .stat-icon.i2 { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .stat-icon.i3 { background: rgba(56,189,248,0.15); color: #38bdf8; }
+  .stat .num { font-size: 24px; font-weight: 700; }
+  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .card-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .card-head i { color: var(--accent-light); }
+  .card-body { padding: 18px; }
+
+  input, select { width: 100%; background: var(--card2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; }
+  input::placeholder { color: #5a655f; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn { background: var(--accent); color: #06231a; border: none; border-radius: 8px; padding: 11px 20px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; }
+  .btn:hover { background: var(--accent-light); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 500px; }
+  th { text-align: left; padding: 12px 18px; font-size: 11px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 500; white-space: nowrap; }
+  td { padding: 13px 18px; border-bottom: 1px solid var(--border); font-size: 14px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--card2); }
+
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .b-available { background: rgba(16,185,129,0.15); color: var(--accent-light); }
+  .b-ontrip { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .b-done { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+
+  .act-btn { border: none; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .act-dispatch { background: #f59e0b; color: #1f1204; }
+  .act-complete { background: #10b981; color: #06231a; }
+
+  .msg { font-size: 13px; margin-top: 8px; padding: 8px 12px; border-radius: 8px; }
+  .msg.ok { background: rgba(16,185,129,0.12); color: var(--accent-light); }
+  .msg.err { background: rgba(239,68,68,0.12); color: #f87171; }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .topbar { padding: 14px 16px; }
+    .hero { padding: 20px 16px 4px; }
+    .container { padding: 16px 16px 40px; }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .stat { padding: 14px; gap: 10px; }
+    .stat .num { font-size: 20px; }
+    .brand { font-size: 17px; }
+  }
+  @media (max-width: 480px) {
+    .row2 { grid-template-columns: 1fr; }
+    .user-chip span { display: none; }
+    .stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><i class="bi bi-truck"></i>TransitOps</div>
+  <div class="user-chip">
+    <div class="avatar" id="user-initial">?</div>
+    <span id="user-name">Guest</span>
+    <button class="logout-btn" onclick="logout()">Log out</button>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>Welcome back</h1>
+  <p>Here's what's happening with your fleet today.</p>
+</div>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icon i1"><i class="bi bi-truck"></i></div>
+      <div><div class="num" id="kpi-vehicles">0</div><div class="label">Active vehicles</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon i2"><i class="bi bi-signpost-2"></i></div>
+      <div><div class="num" id="kpi-trips">0</div><div class="label">Active trips</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon i3"><i class="bi bi-person-check"></i></div>
+      <div><div class="num" id="kpi-drivers">0</div><div class="label">Drivers available</div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><i class="bi bi-truck"></i>Add vehicle</div>
+      <div class="card-body">
+        <input id="v-reg" placeholder="Registration number">
+        <input id="v-name" placeholder="Vehicle name">
+        <div class="row2">
+          <input id="v-type" placeholder="Type">
+          <input id="v-capacity" type="number" placeholder="Max load (kg)">
+        </div>
+        <button class="btn" onclick="addVehicle()">Add vehicle</button>
+        <div id="v-msg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i class="bi bi-person-badge"></i>Add driver</div>
+      <div class="card-body">
+        <input id="d-name" placeholder="Driver name">
+        <input id="d-license" placeholder="License number">
+        <div class="row2">
+          <input id="d-expiry" type="date">
+          <input id="d-contact" placeholder="Contact number">
+        </div>
+        <button class="btn" onclick="addDriver()">Add driver</button>
+        <div id="d-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><i class="bi bi-signpost-2"></i>Create trip</div>
+    <div class="card-body">
+      <div class="row2">
+        <input id="t-source" placeholder="Source">
+        <input id="t-dest" placeholder="Destination">
+      </div>
+      <div class="row2">
+        <select id="t-vehicle"></select>
+        <select id="t-driver"></select>
+      </div>
+      <div class="row2">
+        <input id="t-cargo" type="number" placeholder="Cargo weight (kg)">
+        <input id="t-distance" type="number" placeholder="Planned distance (km)">
+      </div>
+      <button class="btn" onclick="createTrip()">Create trip</button>
+      <div id="t-msg"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><i class="bi bi-list-check"></i>Trips</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Route</th><th>Cargo</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="trips-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://127.0.0.1:5000';
+
+const user = JSON.parse(localStorage.getItem('user') || 'null');
+if (!user) { window.location.href = 'login.html'; }
+else {
+  document.getElementById('user-name').innerText = user.Name;
+  document.getElementById('user-initial').innerText = user.Name.charAt(0).toUpperCase();
+}
+function logout() { localStorage.removeItem('user'); window.location.href = 'login.html'; }
+
+async function addVehicle() {
+  const body = {
+    RegistrationNumber: document.getElementById('v-reg').value,
+    VehicleName: document.getElementById('v-name').value,
+    Type: document.getElementById('v-type').value,
+    MaxLoadCapacity: parseFloat(document.getElementById('v-capacity').value)
+  };
+  const res = await fetch(`${API}/vehicles`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  showMsg('v-msg', data.message, data.error);
+  loadAll();
+}
+
+async function addDriver() {
+  const body = {
+    Name: document.getElementById('d-name').value,
+    LicenseNumber: document.getElementById('d-license').value,
+    LicenseExpiryDate: document.getElementById('d-expiry').value,
+    ContactNumber: document.getElementById('d-contact').value
+  };
+  const res = await fetch(`${API}/drivers`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  showMsg('d-msg', data.message, data.error);
+  loadAll();
+}
+
+async function createTrip() {
+  const body = {
+    Source: document.getElementById('t-source').value,
+    Destination: document.getElementById('t-dest').value,
+    VehicleID: parseInt(document.getElementById('t-vehicle').value),
+    DriverID: parseInt(document.getElementById('t-driver').value),
+    CargoWeight: parseFloat(document.getElementById('t-cargo').value),
+    PlannedDistance: parseFloat(document.getElementById('t-distance').value)
+  };
+  const res = await fetch(`${API}/trips`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  showMsg('t-msg', data.message, data.error);
+  loadAll();
+}
+
+function showMsg(id, ok, err) {
+  const el = document.getElementById(id);
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  el.innerText = ok || err;
+}
+
+async function loadDropdowns() {
+  const vehicles = await (await fetch(`${API}/vehicles/available`)).json();
+  document.getElementById('t-vehicle').innerHTML = vehicles.length
+    ? vehicles.map(v => `<option value="${v.VehicleID}">${v.RegistrationNumber} (Max ${v.MaxLoadCapacity}kg)</option>`).join('')
+    : '<option>No vehicles available</option>';
+  const drivers = await (await fetch(`${API}/drivers/available`)).json();
+  document.getElementById('t-driver').innerHTML = drivers.length
+    ? drivers.map(d => `<option value="${d.DriverID}">${d.Name}</option>`).join('')
+    : '<option>No drivers available</option>';
+}
+
+function badge(status) {
+  if (status === 'Available') return `<span class="badge b-available">${status}</span>`;
+  if (status === 'On Trip' || status === 'Dispatched') return `<span class="badge b-ontrip">${status}</span>`;
+  return `<span class="badge b-done">${status}</span>`;
+}
+
+async function loadTrips() {
+  const trips = await (await fetch(`${API}/trips`)).json();
+  const body = document.getElementById('trips-body');
+  body.innerHTML = '';
+  trips.forEach(t => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>#${t.TripID}</td>
+      <td>${t.Source} <i class="bi bi-arrow-right" style="color:var(--muted)"></i> ${t.Destination}</td>
+      <td>${t.CargoWeight} kg</td>
+      <td>${badge(t.Status)}</td>
+      <td>
+        ${t.Status === 'Draft' ? `<button class="act-btn act-dispatch" onclick="dispatchTrip(${t.TripID})">Dispatch</button>` : ''}
+        ${t.Status === 'Dispatched' ? `<button class="act-btn act-complete" onclick="completeTrip(${t.TripID})">Complete</button>` : ''}
+        ${t.Status === 'Completed' ? `<span style="color:var(--muted);font-size:13px"><i class="bi bi-check-circle"></i> Done</span>` : ''}
+      </td>`;
+    body.appendChild(row);
+  });
+}
+
+async function dispatchTrip(id) { await fetch(`${API}/trips/${id}/dispatch`, { method: 'POST' }); loadAll(); }
+async function completeTrip(id) { await fetch(`${API}/trips/${id}/complete`, { method: 'POST' }); loadAll(); }
+
+async function loadKPIs() {
+  const vehicles = await (await fetch(`${API}/vehicles`)).json();
+  const drivers = await (await fetch(`${API}/drivers`)).json();
+  const trips = await (await fetch(`${API}/trips`)).json();
+  document.getElementById('kpi-vehicles').innerText = vehicles.filter(v => v.Status === 'On Trip').length;
+  document.getElementById('kpi-trips').innerText = trips.filter(t => t.Status === 'Dispatched').length;
+  document.getElementById('kpi-drivers').innerText = drivers.filter(d => d.Status === 'Available').length;
+}
+
+function loadAll() { loadDropdowns(); loadTrips(); loadKPIs(); }
+loadAll();
+</script>
+</body>
+</html>
