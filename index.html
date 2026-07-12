@@ -184,8 +184,7 @@
       <div id="t-msg"></div>
     </div>
   </div>
-
-  <div class="card">
+<div class="card" style="margin-bottom:16px">
     <div class="card-head"><i class="bi bi-list-check"></i>Trips</div>
     <div class="table-wrap">
       <table>
@@ -194,6 +193,30 @@
       </table>
     </div>
   </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><i class="bi bi-truck"></i>Vehicle registry</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Reg. No</th><th>Name</th><th>Capacity</th><th>Status</th></tr></thead>
+          <tbody id="vehicles-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i class="bi bi-person-badge"></i>Driver directory</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>License</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody id="drivers-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
 
 </div>
 
@@ -303,8 +326,37 @@ async function loadKPIs() {
   document.getElementById('kpi-trips').innerText = trips.filter(t => t.Status === 'Dispatched').length;
   document.getElementById('kpi-drivers').innerText = drivers.filter(d => d.Status === 'Available').length;
 }
+async function loadVehiclesTable() {
+  const vehicles = await (await fetch(`${API}/vehicles`)).json();
+  const body = document.getElementById('vehicles-body');
+  body.innerHTML = '';
+  vehicles.forEach(v => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${v.RegistrationNumber}</td>
+      <td>${v.VehicleName}</td>
+      <td>${v.MaxLoadCapacity} kg</td>
+      <td>${badge(v.Status)}</td>`;
+    body.appendChild(row);
+  });
+}
 
-function loadAll() { loadDropdowns(); loadTrips(); loadKPIs(); }
+async function loadDriversTable() {
+  const drivers = await (await fetch(`${API}/drivers`)).json();
+  const body = document.getElementById('drivers-body');
+  body.innerHTML = '';
+  drivers.forEach(d => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${d.Name}</td>
+      <td>${d.LicenseNumber}</td>
+      <td>${d.SafetyScore ?? '-'}</td>
+      <td>${badge(d.Status)}</td>`;
+    body.appendChild(row);
+  });
+}
+
+function loadAll() { loadDropdowns(); loadTrips(); loadKPIs(); loadVehiclesTable(); loadDriversTable(); }
 loadAll();
 </script>
 </body>
