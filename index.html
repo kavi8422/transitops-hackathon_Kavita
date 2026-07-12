@@ -12,7 +12,15 @@
     --text: #f1f1f1; --muted: #7d8b87; --border: #223029;
   }
   * { box-sizing: border-box; }
-  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
+  body {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(16,185,129,0.08), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(16,185,129,0.06), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 60px),
+    var(--bg);
+  color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; margin: 0;
+  min-height: 100vh;
+ }
 
   .topbar {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
