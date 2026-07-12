@@ -230,6 +230,9 @@ else {
   document.getElementById('user-initial').innerText = user.Name.charAt(0).toUpperCase();
 }
 function logout() { localStorage.removeItem('user'); window.location.href = 'login.html'; }
+window.addEventListener('beforeunload', () => {
+  localStorage.removeItem('user');
+});
 
 async function addVehicle() {
   const body = {
@@ -283,8 +286,8 @@ async function loadDropdowns() {
   document.getElementById('t-vehicle').innerHTML = vehicles.length
     ? vehicles.map(v => `<option value="${v.VehicleID}">${v.RegistrationNumber} (Max ${v.MaxLoadCapacity}kg)</option>`).join('')
     : '<option>No vehicles available</option>';
-  const drivers = await (await fetch(`${API}/drivers/available`)).json();
-  document.getElementById('t-driver').innerHTML = drivers.length
+const allDrivers = await (await fetch(`${API}/drivers`)).json();
+const drivers = allDrivers.filter(d => d.Status === 'Available');  document.getElementById('t-driver').innerHTML = drivers.length
     ? drivers.map(d => `<option value="${d.DriverID}">${d.Name}</option>`).join('')
     : '<option>No drivers available</option>';
 }
